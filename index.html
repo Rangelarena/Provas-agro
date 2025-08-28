@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes flipIn {
+            from {
+                opacity: 0;
+                transform: perspective(400px) rotateX(90deg);
+            }
+            to {
+                opacity: 1;
+                transform: perspective(400px) rotateX(0deg);
+            }
+        }
+        .flip-in {
+            animation: flipIn 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+
+    <div class="w-full max-w-3xl mx-auto">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-8">
+         Provas
+        </h1>
+
+        <!-- Container onde os cards das matérias serão inseridos -->
+        <div id="provas-container" class="space-y-6">
+            <!-- Gerado pelo JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const materias = [
+            { nome: 'Agrometeorologia', provas: { P1: '2025-09-09', P2: '2025-11-04', P3: '2025-12-02' } },
+            { nome: 'Genese e classificação do Solo', provas: { P1: '2025-09-17', P2: '2025-11-13' } },
+            { nome: 'Geotecnologia', provas: { P1: '2025-09-25', P2: '2025-11-27' } },
+            { nome: 'Produção de não ruminantes', provas: { P1: '2025-09-30', P2: '2025-12-02' } }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('provas-container');
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            // Cores para os cabeçalhos das provas
+            const coresProva = {
+                P1: 'bg-[#d9ead3]',
+                P2: 'bg-[#d0e0e3]',
+                P3: 'bg-[#fce5cd]'
+            };
+
+            materias.forEach(materia => {
+                // Gera o HTML para cada prova (P1, P2, P3)
+                const provasHtml = Object.keys(materia.provas).map(provaKey => {
+                    const data = materia.provas[provaKey];
+                    if (!data) return '';
+
+                    const dataProva = new Date(data + 'T00:00:00');
+                    const diffTempo = dataProva.getTime() - hoje.getTime();
+                    const diffDias = Math.ceil(diffTempo / (1000 * 60 * 60 * 24));
+                    const dataFormatada = dataProva.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+                    let corCirculo = '';
+                    let textoDias = diffDias;
+
+                    if (diffDias < 0) {
+                        corCirculo = 'bg-gray-200 text-gray-500';
+                        textoDias = `<span class="text-xs font-medium">Passou</span>`;
+                    } else if (diffDias === 0) {
+                        corCirculo = 'bg-blue-100 text-blue-600';
+                        textoDias = `<span class="text-xs font-bold">Hoje!</span>`;
+                    } else {
+                        if (diffDias <= 10) corCirculo = 'bg-red-100 text-red-600';
+                        else if (diffDias <= 20) corCirculo = 'bg-yellow-100 text-yellow-600';
+                        else corCirculo = 'bg-green-100 text-green-600';
+                    }
+
+                    return `
+                        <div class="flex-1 min-w-[180px] rounded-lg overflow-hidden border border-gray-200">
+                            <div class="p-2 text-center font-bold text-gray-700 ${coresProva[provaKey]}">
+                                ${provaKey} - ${dataFormatada}
+                            </div>
+                            <div class="p-4 flex flex-col items-center justify-center bg-white">
+                                <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full ${corCirculo} flip-in">
+                                    <span class="text-2xl font-black">${textoDias}</span>
+                                </div>
+                                <span class="text-xs text-gray-500 mt-2">dias restantes</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Cria o card completo da matéria
+                const cardHtml = `
+                    <div class="bg-white rounded-xl shadow-lg p-5">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4 text-center">${materia.nome}</h2>
+                        <div class="flex flex-col sm:flex-row justify-center gap-4">
+                            ${provasHtml}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        });
+    </script>
+
+</body>
+</html>
